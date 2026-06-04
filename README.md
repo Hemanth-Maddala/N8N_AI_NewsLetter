@@ -4,6 +4,23 @@ An end-to-end automated system that generates dynamic AI-powered newsletters usi
 
 ---
 
+## Intructions before downloading workflow (My workflow.json)
+
+About API_Key
+
+- For Basic LLM and AI Agent nodes , I used gemini, so gemini API Key must be authenticated for those nodes 
+- For HTML -> PDF, i used PdfShift, so in wokflow json file you must replace the "X-API-Key" value with your API-KEY and download the file
+- Open this JSON file in your n8n to use my workflow
+
+---
+
+## 📄 Sample Newsletter Output
+
+![Workflow](images/email_output2.png)
+👉 [Click here to view full PDF](result.pdf)
+
+---
+
 ## 🚀 Overview
 
 This project integrates **Streamlit (frontend)** with **n8n (workflow automation)** to create a seamless pipeline that:
