@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        0,
-        304
+        64,
+        336
       ],
       "id": "b8219ec0-3306-44fe-87b6-d8ba08fe3310",
       "name": "Webhook",
@@ -409,6 +409,231 @@
       ],
       "id": "9f175ed8-75f6-4fc7-be36-87bbef54fe6a",
       "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "🚀 USER INPUT (WEBHOOK)\n\n- Receives request from frontend (Streamlit)\n- Input includes:\n  • Name\n  • Email\n  • preview (true/false)\n\n- Acts as trigger for entire workflow",
+        "height": 208,
+        "width": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        -1184
+      ],
+      "typeVersion": 1,
+      "id": "3537b6f1-5f72-4acd-9deb-a246cc543d8e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "📡 DATA FETCHING\n\n- Fetches real-time content using:\n  • RSS feeds (latest news/articles)\n  • Email data (optional)\n\n- Ensures dynamic and up-to-date newsletter content",
+        "height": 208,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        48,
+        -1184
+      ],
+      "typeVersion": 1,
+      "id": "dc0649fc-c0aa-46ff-b398-b3041ce83a78",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "🔄 DATA CLEANING & MERGING\n\n- Processes raw RSS data\n- Formats content into structured text\n- Merges multiple data sources into one flow\n\n- Output: Clean dataset for AI processing",
+        "height": 208,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        496,
+        -1184
+      ],
+      "typeVersion": 1,
+      "id": "cda595eb-867c-4d7a-a6f4-f59fc4969c76",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "🤖 AI CONTENT GENERATION\n\n- Uses Google Gemini AI\n- Converts raw data into:\n  • Summarized content\n  • Structured newsletter format\n\n- Output: Professional newsletter content (HTML)",
+        "height": 208,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        928,
+        -1184
+      ],
+      "typeVersion": 1,
+      "id": "c1f0b2cb-1561-4fd1-aae1-d4eb85730971",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "🧾 NEWSLETTER FORMATTING\n\n- Converts AI output into HTML template\n- Applies styling for:\n  • Readability\n  • Email compatibility\n\n- Output: Final HTML newsletter",
+        "height": 208,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1344,
+        -1184
+      ],
+      "typeVersion": 1,
+      "id": "0bc4b98c-c036-4ff9-92b1-21eec4abb7b5",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "⚖️ PREVIEW vs EMAIL\n\n- Checks: preview flag\n\nIF preview = true:\n   → Return HTML to frontend\n\nIF preview = false:\n   → Convert to PDF + Send email",
+        "height": 208,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1776,
+        -1184
+      ],
+      "typeVersion": 1,
+      "id": "cf5bb5b3-2d5c-48e2-828b-f423f9692ec3",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "📄 PDF GENERATION\n\n- Uses PDFShift API\n- Converts HTML → PDF\n\n- Ensures:\n  • High quality output\n  • Email-ready format",
+        "height": 208,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2192,
+        -1184
+      ],
+      "typeVersion": 1,
+      "id": "b1d121d0-867c-43b2-9feb-35ac4028eeef",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "📤 OUTPUT DELIVERY\n\n- Preview mode:\n   → Returns HTML to frontend\n\n- Email mode:\n   → Sends PDF to user's email\n\n- Ensures response is always returned",
+        "height": 208,
+        "width": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2624,
+        -1184
+      ],
+      "typeVersion": 1,
+      "id": "572a7e91-05f9-49fa-a06c-cbfb01851da2",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## MAIN WORKFLOW STICKY NOTES",
+        "height": 96,
+        "width": 3392
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        -1360
+      ],
+      "typeVersion": 1,
+      "id": "2a83d51f-cc0a-4055-b34f-c8be473ee409",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "🔌 WEBHOOK NODE\n\n- Entry point of workflow\n- Receives POST request from frontend\n- Must be ACTIVE (production mode)\n\n⚠️ Important:\n- Always return response via \"Respond to Webhook\"\n- Otherwise frontend will hang",
+        "height": 304,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -160,
+        144
+      ],
+      "typeVersion": 1,
+      "id": "21165a9f-2739-4641-a647-3b95bd281f26",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "📡 RSS NODE\n\n- Fetches latest news/articles\n- Provides real-time dynamic data\n\n⚠️ Important:\n- Can return multiple items\n- Needs filtering/merging before AI step",
+        "height": 272,
+        "width": 288
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        688
+      ],
+      "typeVersion": 1,
+      "id": "dc5a8c86-6b68-4eab-94fa-d8bccc3ab723",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "🔗 MERGE NODE\n\n- Combines multiple data sources\n- Example:\n   • RSS + Email data\n\n⚠️ Important:\n- Can produce multiple items\n- Must reduce to ONE item before response",
+        "height": 320,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1248,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "cf984ca1-a44f-483f-827c-59d90950aa33",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "🤖 AI AGENT\n\n- Uses Gemini model\n- Generates newsletter content\n\n⚠️ Important:\n- Input must be clean & structured\n- Output used for HTML formatting",
+        "height": 368,
+        "width": 736
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1792,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "9db6f3c2-5781-443f-8a65-91e1e0563f89",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "🌐 PDFSHIFT API\n\n- Converts HTML → PDF\n\nAPI used: PDFShift\n\n⚠️ Important:\n- Requires valid HTML input\n- Returns PDF buffer/file",
+        "height": 288,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2704,
+        432
+      ],
+      "typeVersion": 1,
+      "id": "e2b86f4b-4c39-444e-a816-488d458acdce",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "📤 RESPOND NODE\n\n- Sends final response to frontend\n\n⚠️ Important:\n- Only ONE item allowed\n- Must exist in ALL branches\n- Set Content-Type:\n   • text/html (for preview)",
+        "height": 224,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2496,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "16e45507-3298-44a7-900c-5728c2d4ef11",
+      "name": "Sticky Note14"
     }
   ],
   "pinData": {},
@@ -650,7 +875,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "dbcb7103-8f0c-49c8-b34e-79e60923a661",
+  "versionId": "b7ed41e3-796b-4b8c-958d-09605f4d197c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1dde7761ad78c53130286dfbb37aa6a2461f8d61e966a2b1afe53944eed71736"
