@@ -1,0 +1,660 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-newsletter",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        304
+      ],
+      "id": "b8219ec0-3306-44fe-87b6-d8ba08fe3310",
+      "name": "Webhook",
+      "webhookId": "5c9f3325-26a9-45f0-8109-0050690c87ed"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7a4bbf85-2099-418e-b8ea-f58da789ddd5",
+              "name": "goal",
+              "value": "AI Newsletter of the day",
+              "type": "string"
+            },
+            {
+              "id": "d66b788d-8fbf-4a5f-9f87-3d648f80ece2",
+              "name": "Topic",
+              "value": "AI news",
+              "type": "string"
+            },
+            {
+              "id": "23ca24b8-ab37-4c5e-916c-534c670859c1",
+              "name": "tone",
+              "value": "professional",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "selected",
+        "includeFields": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        32
+      ],
+      "id": "b7526f12-f03c-4935-b28c-1a612bf75fb1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Prompt Engineer AI.\n\nYour task is to generate a high-quality, structured prompt for another AI model that will create a professional AI newsletter.\n\nInput variables:\n- Topic: {{ $json[\"Topic\"] }}\n- Tone: {{ $json[\"tone\"] }}\n- Goal: {{ $json[\"goal\"] }}\n\nInstructions:\n\n1. Create a clear and structured prompt for the downstream AI.\n2. The prompt should instruct the AI to:\n   - Analyze recent and relevant information about the topic\n   - Summarize into concise key points\n   - Avoid hallucinations and stick to realistic trends\n3. The output should be formatted as a newsletter with:\n   - Title\n   - \"News Today\" It should contains the main 5 or More headlines/topics of Today News AI , Like a Bullet Point\n   - Then brief explanation for each\n   - One \"Why this matters\" insight\n4. Ensure the tone matches the requested tone.\n5. Keep the instructions precise and production-ready.\n\nOutput ONLY the final prompt text.\nDo NOT include explanations.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        528,
+        32
+      ],
+      "id": "af660a06-94f8-4ca2-8391-1cb155ae9e12",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        224
+      ],
+      "id": "93168746-ef48-4857-bc56-618c6041d324",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RrAjd7T3QBCJYdX6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "simple": false,
+        "filters": {
+          "sender": "hemanthmaddala04@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        528
+      ],
+      "id": "d5f51d2d-02dc-4860-9622-d9cdcbd96e78",
+      "name": "Get many messages",
+      "webhookId": "6c473017-190b-42cc-bf25-d62db173a470",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6g72thYbrqlf1Y5U",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.artificialintelligence-news.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        848
+      ],
+      "id": "7d12c77b-7083-4d19-839f-9567fda8f66e",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $json.html || \"\";\n\nconst cleanText = html\n  .replace(/<style[^>]*>.*?<\\/style>/gs, \"\") \n  .replace(/<script[^>]*>.*?<\\/script>/gs, \"\") \n  .replace(/<[^>]+>/g, \" \")  \n  .replace(/\\s+/g, \" \")       \n  .trim();\n\nconst shortText = cleanText.slice(805, 10000);\n\nreturn {\n  json: {\n    source: \"gmail\",\n    content: shortText\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        528
+      ],
+      "id": "465ce9ea-eb06-47f8-8ee8-0f392be00e07",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  return {\n    json: {\n      source: \"rss\",\n      title: item.json.title,\n      content: item.json.contentSnippet\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        848
+      ],
+      "id": "2713582a-485a-410d-b8aa-55a4798e70bf",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        848,
+        672
+      ],
+      "id": "a287df0b-95fc-4744-85d5-552df0f63ffd",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "let output = \"\";\n\nitems.forEach((item, index) => {\n  if (item.json.source === \"gmail\") {\n    output += `${index + 1}. [GMAIL]\\n${item.json.content}\\n\\n`;\n  } else if (item.json.source === \"rss\") {\n    output += `${index + 1}. [RSS]\\n${item.json.title}\\n${item.json.content}\\n\\n`;\n  }\n});\n\nreturn [\n  {\n    json: {\n      final_news_data: output\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        672
+      ],
+      "id": "fd674b00-0692-467f-9ef7-0c47b5c50b91",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const title = $json.title.toLowerCase();\n\nif (title.includes(\"forex\") || title.includes(\"sponsored\")) {\n  return null;\n}\nconst content =\n  $json.contentSnippet ||\n  $json.content ||\n  $json.description ||\n  \"No content available\";\n\nreturn {\n  json: {\n    source: \"rss\",\n    title: $json.title,\n    content: content\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        848
+      ],
+      "id": "6f534e73-555a-48f7-a09f-024b61758973",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.final_input }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1872,
+        336
+      ],
+      "id": "fe5ad4c7-f964-444f-a48a-abfeedcccfdc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "let prompt = \"\";\nlet data = \"\";\n\nitems.forEach(item => {\n  if (item.json.text) {\n    prompt = item.json.text;\n  }\n\n  if (item.json.final_news_data) {\n    data = item.json.final_news_data;\n  }\n});\n\nreturn [\n  {\n    json: {\n      final_input: `${prompt}\n\nDATA:\n${data}`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        336
+      ],
+      "id": "b82d705d-6ff6-44a1-8c66-6e0e8c24dcf1",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1472,
+        336
+      ],
+      "id": "fc16d654-8a5b-4e42-a272-4c9bdc32ae7a",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1872,
+        560
+      ],
+      "id": "cb0681c3-fdc4-4e93-a0c6-0a7080585ace",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RrAjd7T3QBCJYdX6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=To get the absolute best results for this specific data structure, you need a\nprompt that tells the LLM exactly how to parse the Markdown elements (headers,\nbullets, and deep dives) and map them to specific UI components.\n\nHere is the refined, high-performance prompt to generate that UI:\n\nRole: You are an elite Design Systems Architect and Senior Email Developer. Your\nspecialty is converting raw markdown-heavy data into \"Tier-1\" B2B editorial\nnewsletters (matching the aesthetic of Stripe, Linear, or The Information).\n\nTask: Transform the text provided in {{ $json.output }} into a premium,\nhyper-professional HTML email.\n\nI. CONTENT MAPPING LOGIC (CRITICAL)\n\nParse the markdown in the output field as follows:\n\n1.  Main Title (#): Map to the Masthead title.\n2.  News Today (### News Today): Convert the bulleted list into a compact \"At a\n    Glance\" summary card with a light-gray background (#F8FAFC).\n3.  The Deep Dive (### The Deep Dive): For every bolded sub-header in this\n    section, create a standalone Article Card (White background, 1px border, 8px\n    radius).\n4.  Why This Matters (### Why This Matters): Map this to a \"Premium Editorial\n    Callout\" with a distinct left-border accent and a subtle highlight\n    background.\n\nII. VISUAL DESIGN SYSTEM\n\n  - Grid: 600px width, centered. Use 32px internal padding for high-end\n    \"breathing room.\"\n  - Palette: Background: #F1F5F9 | Container: #FFFFFF | Primary Text: #0F172A |\n    Secondary Text: #475569 | Accent: #2563EB.\n  - Typography (System Stack):\n      - Headline: 24px, Bold, -0.02em letter-spacing.\n      - Sub-headers: 11px, All-caps, Bold, 0.1em letter-spacing (Royal Blue).\n      - Body: 15px, 1.6 line-height for maximum readability.\n  - Article Cards: Use a 1px solid #E2E8F0 border and a 8px border-radius.\n    Separate cards with 20px of vertical space.\n  - Editorial Block: Style the \"Why This Matters\" section with border-left: 4px\n    solid #2563EB and a background of #EFF6FF.\n\nIII. TECHNICAL BULLETPROOFING\n\n  - Layout: Use nested <table> elements exclusively. No Flexbox or Grid.\n  - Compatibility: Include MSO conditional tags (<!--[if mso]>) to ensure\n    the 600px width is respected in Outlook.\n  - Inline Styles: Every style must be inline on the element.\n  - Dynamic Elements: In the header, dynamically output the current Month and\n    Year (e.g., \"MAY 2024\").\n  - Attributes: Every table must have cellpadding=\"0\" cellspacing=\"0\" border=\"0\"\n    role=\"presentation\".\n\nIV. OUTPUT INSTRUCTIONS\n\n  - Return ONLY the raw HTML.\n  - No conversational text (no \"Here is the code...\").\n  - No Markdown code blocks (do not wrap in ```html).\n  - Start directly with <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0\n    Transitional//EN\"\n    \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">.\n\n[Process the data from {{ $json.output }} now]",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2240,
+        336
+      ],
+      "id": "b40ed95b-91ee-4ec0-a824-8d6b53a561c5",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        576
+      ],
+      "id": "f3d2a1cf-da3f-4903-b1b9-5561dc9ad26b",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RrAjd7T3QBCJYdX6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.output }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2720,
+        16
+      ],
+      "id": "7e7af496-8695-48b7-9f20-96c639ec51a2",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pdfshift.io/v3/convert/pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": ""
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { source: $json.output } }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2704,
+        608
+      ],
+      "id": "47723b62-287b-45d9-b406-d0314e5b0d22",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{$json.email}}",
+        "subject": "AI NewsLetter of the Day",
+        "message": "={{ $('AI Agent1').item.json.output }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1664,
+        944
+      ],
+      "id": "2f585eda-5fb9-4fee-9c42-9d48ea98caea",
+      "name": "Send a message",
+      "webhookId": "408c29a6-12d6-4f38-afbf-c5221b061320",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6g72thYbrqlf1Y5U",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4d04351a-fb35-4cc7-a183-243a5b6ab9a0",
+              "leftValue": "={{ $('Webhook').item.json.body.preview }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2576,
+        336
+      ],
+      "id": "9f175ed8-75f6-4fc7-be36-87bbef54fe6a",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook1": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dbcb7103-8f0c-49c8-b34e-79e60923a661",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1dde7761ad78c53130286dfbb37aa6a2461f8d61e966a2b1afe53944eed71736"
+  },
+  "id": "aZuvJ5Sq0b0ZRXd1",
+  "tags": []
+}
